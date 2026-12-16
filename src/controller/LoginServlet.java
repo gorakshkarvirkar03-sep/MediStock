@@ -1,4 +1,3 @@
-
 package controller;
 
 import java.io.IOException;
@@ -28,7 +27,8 @@ public class LoginServlet extends HttpServlet {
                          HttpServletResponse response)
                          throws ServletException, IOException {
 
-        response.sendRedirect(request.getContextPath() + "/login.html");
+        request.getRequestDispatcher("/login.jsp")
+               .forward(request, response);
     }
 
     @Override
@@ -43,6 +43,12 @@ public class LoginServlet extends HttpServlet {
 
         User user = userService.login(username, password);
 
+        // The selected role must match the account's role
+        if (user != null
+                && !user.getRole().equals(request.getParameter("role"))) {
+            user = null;
+        }
+
         if (user != null) {
 
             HttpSession session = request.getSession(true);
@@ -50,22 +56,18 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("loggedInUser", user);
 
             response.sendRedirect(
-                request.getContextPath() + "/dashboard.html"
+                request.getContextPath() + "/dashboard.jsp"
             );
 
         } else {
 
-            response.setContentType("text/html;charset=UTF-8");
-
-            response.getWriter().println(
-                "<html><body>" +
-                "<h2>Login Failed!</h2>" +
-                "<p>Invalid username or password.</p>" +
-                "<a href='login.html'>Try Again</a>" +
-                "</body></html>"
+            request.setAttribute(
+                "errorMessage",
+                "Invalid username, password or role."
             );
+
+            request.getRequestDispatcher("/login.jsp")
+                   .forward(request, response);
         }
     }
 }
-
-

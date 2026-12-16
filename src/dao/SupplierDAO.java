@@ -120,5 +120,53 @@ public class SupplierDAO {
             return false;
         }
     }
+        // Find the details of one logged-in supplier
+    public Supplier getByUserId(int userId) {
+        String sql = "SELECT * FROM suppliers WHERE user_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Supplier(rs.getInt("supplier_id"),
+                        rs.getString("supplier_name"), rs.getString("contact_person"),
+                        rs.getString("phone"), rs.getString("email"),
+                        rs.getString("address"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error finding supplier: " + e.getMessage());
+        }
+        return null;
+    }
+
+    // Insert the details the first time, update them afterwards
+    public boolean saveForUser(int userId, Supplier s) {
+        String sql = "INSERT INTO suppliers "
+            + "(user_id, supplier_name, contact_person, phone, email, address) "
+            + "VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE "
+            + "supplier_name = ?, contact_person = ?, phone = ?, email = ?, address = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            String[] v = { s.getSupplierName(), s.getContactPerson(),
+                           s.getPhone(), s.getEmail(), s.getAddress() };
+            ps.setInt(1, userId);
+            for (int i = 0; i < v.length; i++) {
+                ps.setString(i + 2, v[i]);
+                ps.setString(i + 7, v[i]);
+            }
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Error saving supplier: " + e.getMessage());
+            return false;
+        }
+    }
 
 }

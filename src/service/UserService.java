@@ -171,5 +171,31 @@ public class UserService {
             return false;
         }
     }    
-}
 
+    // Register a Medical Owner or Supplier
+    public boolean register(String username, String password,
+                            String fullName, String role) {
+
+        if (!"OWNER".equals(role) && !"SUPPLIER".equals(role)) {
+            return false;
+        }
+
+        if (username == null || username.trim().isEmpty()
+                || fullName == null || fullName.trim().isEmpty()
+                || password == null || password.length() < 8) {
+            return false;
+        }
+
+        try {
+            User user = new User(username.trim(),
+                    PasswordUtil.hashPassword(password),
+                    fullName.trim(), role);
+            return userDAO.registerUser(user);
+
+        } catch (Exception e) {
+            System.out.println("Registration failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+}
